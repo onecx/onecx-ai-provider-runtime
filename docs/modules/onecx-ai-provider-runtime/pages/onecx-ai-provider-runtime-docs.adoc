@@ -34,9 +34,7 @@ quarkus.langchain4j.chat-model.provider=ollama
 
 == MCP tool discovery, turn pinning and permissions
 
-Tools are discovered per agent build. When an agent is built, the runtime calls `tools/list` on every MCP server configured for that agent and builds one tool registry for it. The registry is not changed while the agent runs, so a tool set change on an MCP server (`notifications/tools/list_changed`) or a configuration change takes effect with the next agent build.
-
-The runtime computes a tool-set hash for each agent build: SHA-256 over the sorted `serverName` and `toolName` pairs of the tools that remain after rule filtering and permission filtering. The hash is written to the log line `MCP tool set for agent '<agent>': N tool(s), hash <hash>`. Two agent builds with the same hash exposed the same tools.
+Tools are discovered per agent build. When an agent is built, the runtime calls `tools/list` on every MCP server configured for that agent and builds one tool registry for it. The registry is not changed while the agent runs. A tool set change on an MCP server (`notifications/tools/list_changed`) or a configuration change takes effect with the next agent build. Per-turn pinning, ETag handling and `list_changed` handling are not implemented yet.
 
 === Required OneCX permission per tool
 

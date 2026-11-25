@@ -202,6 +202,21 @@ class McpToolPermissionGateTest {
     }
 
     @Test
+    void parsePermission_returnsResourceAndActionForValidValue() {
+        assertThat(McpToolPermissionGate.parsePermission("onecx:event#mcp-write"))
+                .containsExactly("onecx:event", "mcp-write");
+    }
+
+    @Test
+    void parsePermission_returnsEmptyArrayForNullOrMalformedValue() {
+        assertThat(McpToolPermissionGate.parsePermission(null)).isEmpty();
+        assertThat(McpToolPermissionGate.parsePermission("onecx:event")).isEmpty();
+        assertThat(McpToolPermissionGate.parsePermission("onecx:event#")).isEmpty();
+        assertThat(McpToolPermissionGate.parsePermission("#mcp-write")).isEmpty();
+        assertThat(McpToolPermissionGate.parsePermission("onecx:event#mcp-write#extra")).isEmpty();
+    }
+
+    @Test
     void filter_hidesGatedToolWhenLookupReturnsNoPermissions() {
         when(permissionLookup.getApplicationPermissions(anyString(), anyString(), any())).thenReturn(null);
 

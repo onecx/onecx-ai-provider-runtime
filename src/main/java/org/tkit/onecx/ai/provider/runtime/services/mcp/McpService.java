@@ -61,10 +61,8 @@ public class McpService {
                 allTools.addAll(discoverToolsFromServer(tool, headers, permissionLookups));
             }
         }
-        McpToolRegistry registry = new McpToolRegistry(allTools);
-        log.info("MCP tool set for agent '{}': {} tool(s), hash {}", agent.getName(), allTools.size(),
-                registry.toolSetHash());
-        return registry;
+        log.info("MCP tool set for agent '{}': {} tool(s)", agent.getName(), allTools.size());
+        return new McpToolRegistry(allTools);
     }
 
     private List<McpTool> discoverToolsFromServer(ToolSnapshotDTO tool, Map<String, String> propagatedHeaders,
