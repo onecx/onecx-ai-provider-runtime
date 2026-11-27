@@ -21,7 +21,9 @@ import org.junit.jupiter.api.Test;
 import dev.langchain4j.agent.tool.ToolSpecification;
 import gen.org.tkit.onecx.ai.provider.runtime.rs.internal.model.ToolSnapshotDTO;
 import gen.org.tkit.onecx.permission.model.ApplicationPermissions;
+import io.quarkus.test.junit.QuarkusTest;
 
+@QuarkusTest
 class McpToolPermissionGateTest {
 
     private static final String WRITE = "onecx:event#mcp-write";
