@@ -227,6 +227,42 @@ class McpToolPermissionGateTest {
         assertThat(result).isEmpty();
     }
 
+    @Test
+    void nullMetadata_isTreatedAsUngated() {
+        var noMetadata = ToolSpecification.builder().name("plain").metadata(null).build();
+
+        assertThat(McpToolPermissionGate.isGated(noMetadata)).isFalse();
+        assertThat(McpToolPermissionGate.requiredPermission(noMetadata)).isNull();
+        assertThat(McpToolPermissionGate.requiredPermissionForDiscovery(noMetadata)).isNull();
+    }
+
+    @Test
+    void filter_hidesGatedToolsWhenHeadersAreNull_withoutLookup() {
+        var write = spec("createEvent", WRITE);
+
+        assertThat(gate.filter(tool, List.of(write), null, new HashMap<>())).isEmpty();
+        verifyNoInteractions(permissionLookup);
+    }
+
+    @Test
+    void filter_hidesGatedToolsWhenTokenProductOrAppIsBlank_withoutLookup() {
+        var write = spec("createEvent", WRITE);
+        var blankToken = Map.of("apm-principal-token", " ");
+        tool.setProductName(" ");
+        assertThat(gate.filter(tool, List.of(write), HEADERS, new HashMap<>())).isEmpty();
+        tool.setProductName("onecx-event-management");
+        tool.setAppId("");
+        assertThat(gate.filter(tool, List.of(write), HEADERS, new HashMap<>())).isEmpty();
+        tool.setAppId("onecx-event-management-mcp");
+        assertThat(gate.filter(tool, List.of(write), blankToken, new HashMap<>())).isEmpty();
+        verifyNoInteractions(permissionLookup);
+    }
+
+    @Test
+    void isGranted_returnsFalseWhenPermissionsMapIsNull() {
+        assertThat(McpToolPermissionGate.isGranted(Optional.of(new ApplicationPermissions()), WRITE)).isFalse();
+    }
+
     private static ToolSpecification spec(String name, String requiredPermission) {
         var builder = ToolSpecification.builder().name(name);
         if (requiredPermission != null) {
