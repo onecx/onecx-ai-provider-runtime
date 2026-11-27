@@ -63,7 +63,7 @@ public class McpToolPermissionGate {
     }
 
     static boolean isGated(ToolSpecification spec) {
-        return spec.metadata() != null && spec.metadata().get(REQUIRED_PERMISSION_META_KEY) != null;
+        return spec.metadata().get(REQUIRED_PERMISSION_META_KEY) != null;
     }
 
     /**
@@ -71,9 +71,6 @@ public class McpToolPermissionGate {
      * treated as malformed and never granted, so the tool stays hidden.
      */
     static String requiredPermission(ToolSpecification spec) {
-        if (spec.metadata() == null) {
-            return null;
-        }
         return spec.metadata().get(REQUIRED_PERMISSION_META_KEY) instanceof String value ? value : null;
     }
 
@@ -86,7 +83,7 @@ public class McpToolPermissionGate {
      * format validation in {@link #isGranted}.
      */
     static String requiredPermissionForDiscovery(ToolSpecification spec) {
-        Object value = spec.metadata() != null ? spec.metadata().get(REQUIRED_PERMISSION_META_KEY) : null;
+        Object value = spec.metadata().get(REQUIRED_PERMISSION_META_KEY);
         if (value == null) {
             return null;
         }

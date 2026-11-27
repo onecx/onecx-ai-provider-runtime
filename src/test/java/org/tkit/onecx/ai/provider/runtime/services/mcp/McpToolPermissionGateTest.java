@@ -253,6 +253,8 @@ class McpToolPermissionGateTest {
         tool.setProductName("onecx-event-management");
         tool.setAppId("");
         assertThat(gate.filter(tool, List.of(write), HEADERS, new HashMap<>())).isEmpty();
+        tool.setAppId(null);
+        assertThat(gate.filter(tool, List.of(write), HEADERS, new HashMap<>())).isEmpty();
         tool.setAppId("onecx-event-management-mcp");
         assertThat(gate.filter(tool, List.of(write), blankToken, new HashMap<>())).isEmpty();
         verifyNoInteractions(permissionLookup);
