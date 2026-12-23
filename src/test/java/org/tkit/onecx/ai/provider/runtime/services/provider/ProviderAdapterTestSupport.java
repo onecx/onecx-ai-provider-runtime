@@ -68,7 +68,18 @@ class ProviderAdapterTestSupport {
         var provider = new ProviderSnapshotDTO();
         provider.setType(type);
         provider.setLlmUrl(baseUrl);
-        provider.setApiKey(apiKey);
+        provider.setCredentialRef(apiKey == null || apiKey.isBlank()
+                ? "credential://provider/missing/api-key"
+                : "credential://provider/test-provider/api-key");
+        if ("OLLAMA".equals(type) && apiKey != null && !apiKey.isBlank()) {
+            provider.setAuthMode("API_KEY");
+        }
         return provider;
+    }
+
+    static ProviderCredentialResolver credentials() {
+        var credentials = new ProviderCredentialResolver();
+        credentials.directory = "src/test/resources/credentials";
+        return credentials;
     }
 }

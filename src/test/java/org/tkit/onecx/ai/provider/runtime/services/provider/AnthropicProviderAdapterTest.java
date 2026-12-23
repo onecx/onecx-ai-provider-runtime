@@ -36,6 +36,7 @@ class AnthropicProviderAdapterTest {
     void createChatModel_clampsInvalidRetryConfiguration() {
         AnthropicProviderAdapter localAdapter = new AnthropicProviderAdapter();
         localAdapter.dispatchConfig = dispatchConfig(-1);
+        localAdapter.credentials = ProviderAdapterTestSupport.credentials();
         assertThat(localAdapter.createChatModel(agent("ANTHROPIC", null, "claude-3-haiku-20240307", "sk-ant-test")))
                 .isNotNull();
 
@@ -49,7 +50,7 @@ class AnthropicProviderAdapterTest {
         assertThatThrownBy(() -> adapter
                 .createChatModel(agent("ANTHROPIC", "http://localhost:8080", "claude-3-haiku-20240307", "")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("Anthropic provider has no API key configured");
+                .hasMessageContaining("Provider credential is unavailable");
     }
 
     @Test

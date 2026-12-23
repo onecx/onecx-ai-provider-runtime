@@ -18,6 +18,9 @@ public class AnthropicProviderAdapter implements ProviderAdapter {
     @Inject
     DispatchConfig dispatchConfig;
 
+    @Inject
+    ProviderCredentialResolver credentials;
+
     @Override
     public boolean supports(String type) {
         return "ANTHROPIC".equals(type);
@@ -25,21 +28,19 @@ public class AnthropicProviderAdapter implements ProviderAdapter {
 
     @Override
     public boolean isConfigured(ProviderSnapshotDTO provider) {
-        return provider != null && !isBlank(provider.getApiKey());
+        return provider != null && credentials.isAvailable(provider.getCredentialRef());
     }
 
     @Override
     public ChatModel createChatModel(AgentSnapshotDTO agent) {
         ProviderSnapshotDTO provider = agent.getModel().getProvider();
         String modelName = agent.getModel().getModelIdentifier();
-        if (isBlank(provider.getApiKey())) {
-            throw new IllegalArgumentException("Anthropic provider has no API key configured");
-        }
+        String apiKey = credentials.resolve(provider.getCredentialRef());
         if (isBlank(modelName)) {
             throw new IllegalArgumentException("Agent model has no model identifier configured");
         }
         var builder = AnthropicChatModel.builder()
-                .apiKey(provider.getApiKey())
+                .apiKey(apiKey)
                 .modelName(modelName)
                 .timeout(Duration.ofSeconds(dispatchConfig.providerConfig().timeout()))
                 .maxRetries(ProviderRetryConfig.maxRetries(dispatchConfig, "ANTHROPIC"))

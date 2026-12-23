@@ -358,7 +358,7 @@ class RuntimeResponsesWorkflowTest extends AbstractTest {
     private AgentSnapshotDTO agent(String name) {
         var provider = new ProviderSnapshotDTO();
         provider.setType("OPENAI");
-        provider.setApiKey("sk-test");
+        provider.setCredentialRef("credential://provider/test-provider/api-key");
         provider.setLlmUrl("http://127.0.0.1:" + server.getAddress().getPort() + "/v1");
         var model = new ModelSnapshotDTO();
         model.setProvider(provider);

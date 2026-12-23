@@ -21,6 +21,7 @@ class OllamaProviderAdapterTest extends AbstractTest {
     void setUp() {
         adapter = new OllamaProviderAdapter();
         adapter.dispatchConfig = dispatchConfig();
+        adapter.credentials = ProviderAdapterTestSupport.credentials();
     }
 
     @Test

@@ -21,6 +21,9 @@ public class OllamaProviderAdapter implements ProviderAdapter {
     @Inject
     DispatchConfig dispatchConfig;
 
+    @Inject
+    ProviderCredentialResolver credentials;
+
     @Override
     public boolean supports(String type) {
         return "OLLAMA".equals(type);
@@ -28,7 +31,8 @@ public class OllamaProviderAdapter implements ProviderAdapter {
 
     @Override
     public boolean isConfigured(ProviderSnapshotDTO provider) {
-        return provider != null && !isBlank(provider.getLlmUrl());
+        return provider != null && !isBlank(provider.getLlmUrl())
+                && (!"API_KEY".equals(provider.getAuthMode()) || credentials.isAvailable(provider.getCredentialRef()));
     }
 
     @Override
@@ -55,8 +59,8 @@ public class OllamaProviderAdapter implements ProviderAdapter {
 
     private Map<String, String> createCustomHeaders(ProviderSnapshotDTO provider) {
         Map<String, String> headers = new HashMap<>();
-        if (provider != null && !isBlank(provider.getApiKey())) {
-            headers.put("Authorization", provider.getApiKey());
+        if (provider != null && "API_KEY".equals(provider.getAuthMode())) {
+            headers.put("Authorization", credentials.resolve(provider.getCredentialRef()));
         }
         return headers;
     }

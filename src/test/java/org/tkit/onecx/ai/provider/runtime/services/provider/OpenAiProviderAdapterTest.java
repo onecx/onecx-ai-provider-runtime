@@ -41,6 +41,7 @@ class OpenAiProviderAdapterTest extends AbstractTest {
     void createChatModel_clampsInvalidRetryConfiguration() {
         OpenAiProviderAdapter localAdapter = new OpenAiProviderAdapter();
         localAdapter.dispatchConfig = dispatchConfig(-1);
+        localAdapter.credentials = ProviderAdapterTestSupport.credentials();
         assertThat(localAdapter.createChatModel(agent("OPENAI", null, "gpt-4o-mini", "sk-test"))).isNotNull();
 
         localAdapter.dispatchConfig = dispatchConfig((long) Integer.MAX_VALUE + 1L);
@@ -51,7 +52,7 @@ class OpenAiProviderAdapterTest extends AbstractTest {
     void createChatModel_withoutApiKey_failsClearly() {
         assertThatThrownBy(() -> adapter.createChatModel(agent("OPENAI", "http://localhost:8080/v1", "gpt-4o-mini", "")))
                 .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("OpenAI provider has no API key configured");
+                .hasMessageContaining("Provider credential is unavailable");
     }
 
     @Test

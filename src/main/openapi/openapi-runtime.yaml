@@ -217,6 +217,9 @@ components:
           type: string
         apiKey:
           type: string
+          deprecated: true
+        credentialRef:
+          type: string
         authMode:
           type: string
     ModelSnapshot:

@@ -21,6 +21,9 @@ public class OpenAiProviderAdapter implements ProviderAdapter {
     @Inject
     DispatchConfig dispatchConfig;
 
+    @Inject
+    ProviderCredentialResolver credentials;
+
     @Override
     public boolean supports(String type) {
         return "OPENAI".equals(type);
@@ -28,16 +31,14 @@ public class OpenAiProviderAdapter implements ProviderAdapter {
 
     @Override
     public boolean isConfigured(ProviderSnapshotDTO provider) {
-        return provider != null && !isBlank(provider.getApiKey());
+        return provider != null && credentials.isAvailable(provider.getCredentialRef());
     }
 
     @Override
     public ChatModel createChatModel(AgentSnapshotDTO agent) {
         ProviderSnapshotDTO provider = agent.getModel().getProvider();
         String modelName = agent.getModel().getModelIdentifier();
-        if (isBlank(provider.getApiKey())) {
-            throw new IllegalArgumentException("OpenAI provider has no API key configured");
-        }
+        String apiKey = credentials.resolve(provider.getCredentialRef());
         if (isBlank(modelName)) {
             throw new IllegalArgumentException("Agent model has no model identifier configured");
         }
@@ -48,7 +49,7 @@ public class OpenAiProviderAdapter implements ProviderAdapter {
         if (config.responses()) {
             var responses = OpenAiResponsesChatModel.builder()
                     .httpClientBuilder(httpClient)
-                    .apiKey(provider.getApiKey())
+                    .apiKey(apiKey)
                     .modelName(modelName)
                     .reasoningEffort(config.reasoningEffort())
                     .store(false)
@@ -64,7 +65,7 @@ public class OpenAiProviderAdapter implements ProviderAdapter {
         }
         var builder = OpenAiChatModel.builder()
                 .httpClientBuilder(httpClient)
-                .apiKey(provider.getApiKey())
+                .apiKey(apiKey)
                 .modelName(modelName)
                 .reasoningEffort(config.reasoningEffort())
                 .timeout(timeout)
